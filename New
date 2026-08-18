@@ -1,0 +1,222 @@
+import tkinter as tk
+from tkinter import ttk, messagebox
+from sympy import symbols, diff, sin, cos, tan, exp, sympify
+
+# Symbol
+x = symbols('x')
+derivative_result = None
+
+# Main window
+root = tk.Tk()
+root.title("Rule Based Differential Calculator")
+root.geometry("900x850")
+root.configure(bg="#EAF6F6")
+
+# Load images
+import os
+import sys
+import tkinter as tk
+
+# Notebook
+notebook = ttk.Notebook(root)
+notebook.pack(fill="both", expand=True)
+
+tab_calc = ttk.Frame(notebook)
+tab_notes = ttk.Frame(notebook)
+tab_team = ttk.Frame(notebook)
+
+notebook.add(tab_calc, text="Calculator")
+notebook.add(tab_notes, text="Notes & Rules")
+notebook.add(tab_team, text="Team Members")
+
+# Header
+header = tk.Frame(tab_calc, bg="#D1F2EB")
+header.pack(fill="x", pady=10)
+
+tk.Label(header, image=uthm_logo, bg="#D1F2EB").pack()
+
+tk.Label(
+    header,
+    text="Rule Based Differential Calculator",
+    font=("Arial", 20, "bold"),
+    bg="#D1F2EB",
+    fg="#0B5345"
+).pack()
+
+tk.Label(
+    header,
+    text="Learn Differentiation Step-by-Step\nPolynomial • Exponential • Trigonometric",
+    font=("Arial", 12),
+    bg="#D1F2EB"
+).pack()
+
+tk.Label(
+    header,
+    text="© UTHM | Supervisor: Ts. Dr. Wan Nor Munirah binti Ariffin",
+    font=("Arial", 10),
+    bg="#D1F2EB"
+).pack()
+
+# Input area
+main_frame = tk.Frame(tab_calc, bg="#FFFFFF", bd=1, relief="solid")
+main_frame.pack(pady=15, padx=20)
+
+tk.Label(main_frame, text="Enter function f(x):", bg="#FFFFFF").grid(row=0, column=0, sticky="w", padx=5, pady=5)
+entry_func = tk.Entry(main_frame, width=30)
+entry_func.grid(row=0, column=1, padx=5)
+tk.Label(main_frame, text="Example: 3*x**2 + sin(x)", bg="#FFFFFF").grid(row=0, column=2, sticky="w")
+
+tk.Label(main_frame, text="Point x₀:", bg="#FFFFFF").grid(row=1, column=0, sticky="w", padx=5, pady=5)
+entry_x0 = tk.Entry(main_frame, width=10)
+entry_x0.grid(row=1, column=1, sticky="w")
+
+tk.Label(main_frame, text="Point y₀ (optional):", bg="#FFFFFF").grid(row=2, column=0, sticky="w", padx=5, pady=5)
+entry_y0 = tk.Entry(main_frame, width=10)
+entry_y0.grid(row=2, column=1, sticky="w")
+
+
+
+
+# Output box
+output = tk.Text(
+    tab_calc,
+    height=16,
+    width=90,
+    font=("Consolas", 10),
+    bg="#FDFEFE",
+    bd=1,
+    relief="solid"
+)
+output.pack(pady=10)
+
+# Derivative function
+def calculate_derivative():
+    global derivative_result
+    output.delete("1.0", tk.END)
+
+    try:
+        func_str = entry_func.get().replace("^", "**")
+        f = sympify(func_str)
+
+        output.insert(tk.END, "STEP 1: Given Function\n")
+        output.insert(tk.END, f"f(x) = {f}\n\n")
+
+        output.insert(tk.END, "STEP 2: Rule Used\n")
+        if f.is_polynomial(x):
+            rule = "Power Rule"
+        elif any(t in func_str for t in ["sin", "cos", "tan"]):
+            rule = "Trigonometric Rule"
+        elif "exp" in func_str:
+            rule = "Exponential Rule"
+        else:
+            rule = "Combination / Chain Rule"
+
+        output.insert(tk.END, f"Rule: {rule}\n\n")
+
+        derivative_result = diff(f, x)
+
+        output.insert(tk.END, "STEP 3: Differentiate\n")
+        output.insert(tk.END, f"f'(x) = {derivative_result}\n")
+
+        btn_tangent.config(state="normal")
+
+    except Exception as e:
+        messagebox.showerror("Error", "Invalid function input")
+
+# Tangent function
+def calculate_tangent():
+    output.delete("1.0", tk.END)
+
+    try:
+        x0 = float(entry_x0.get())
+        func_str = entry_func.get().replace("^", "**")
+        f = sympify(func_str)
+
+        y0 = float(entry_y0.get()) if entry_y0.get() else float(f.subs(x, x0))
+        m = derivative_result.subs(x, x0)
+
+        # Corrected Code
+        output.insert(tk.END, chars="STEP 1: Tangent Formula\n")
+        output.insert(tk.END, chars="y - Yo = m(x - xo)\n\n")
+
+        output.insert(tk.END, chars="STEP 2: Gradient\n")
+        output.insert(tk.END, chars=f"m = f'({x0}) = {m}\n\n")
+
+        output.insert(tk.END, chars="STEP 3: Substitute Values\n")
+        output.insert(tk.END, chars=f"xo = {x0}, yo = {y0}\n\n")
+
+        output.insert(tk.END, chars="STEP 4: Equation of Tangent Line\n")
+        output.insert(tk.END, chars=f"y = {m}*(x - {x0}) + {y0}\n")
+
+        # New Step 5: Simplified Equation
+        c = y0 - m * x0
+        output.insert(tk.END, chars="STEP 5: Simplified Equation\n")
+        output.insert(tk.END, chars=f"y = {m}*x + {c}\n")
+
+    except Exception:
+        messagebox.showerror("Error", "Please calculate derivative first and enter x₀")
+
+# Buttons
+btn_frame = tk.Frame(tab_calc, bg="#EAF6F6")
+btn_frame.pack(pady=10)
+
+tk.Button(
+    btn_frame,
+    text="1. Calculate Derivative",
+    bg="#5DADE2",
+    fg="white",
+    width=30,
+    command=calculate_derivative
+).grid(row=0, column=0, padx=15)
+
+btn_tangent = tk.Button(
+    btn_frame,
+    text="2. Calculate Tangent Line",
+    bg="#58D68D",
+    fg="white",
+    width=30,
+    command=calculate_tangent,
+    state="disabled"
+)
+btn_tangent.grid(row=0, column=1, padx=15)
+
+# Notes tab
+notes_frame = tk.Frame(tab_notes, bg="#FEF9E7")
+notes_frame.pack(fill="both", expand=True, padx=20, pady=20)
+
+tk.Label(notes_frame, text="HOW TO USE", font=("Arial", 16, "bold"), bg="#FEF9E7").pack(anchor="w")
+
+tk.Label(
+    notes_frame,
+    text="""
+1. Enter function f(x)
+   Example: 3*x^2 + sin(x)
+
+2. Click Calculate Derivative
+   - Rule used is shown
+   - Step-by-step solution
+
+3. Enter x₀ (and y₀ if given)
+
+4. Click Calculate Tangent Line
+""",
+    font=("Arial", 12),
+    bg="#FEF9E7",
+    justify="left"
+).pack(anchor="w")
+
+tk.Label(notes_frame, text="TANGENT FORMULA", font=("Arial", 16, "bold"), bg="#FEF9E7").pack(anchor="w", pady=10)
+tk.Label(notes_frame, text="y − y₀ = m(x − x₀)\nwhere m = f′(x₀)", font=("Arial", 13), bg="#FEF9E7").pack(anchor="w")
+
+# Team tab
+team_frame = tk.Frame(tab_team, bg="#EAF6F6")
+team_frame.pack(pady=30)
+
+names = [
+    "CHUA YU JIN",
+    "NUR AMYLIN IZZATI",
+    "NUR ATIKAH ZAINI",
+    "NUR ATIKAH FADHLINA",
+    "NUR FADHZLIN IHTISYA",
+    "SHARIFAH FATIMAH AMIRAH"
+]root.mainloop()
